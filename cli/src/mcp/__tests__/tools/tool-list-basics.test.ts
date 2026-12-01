@@ -220,6 +220,21 @@ describe("tool list", () => {
     expect(result?.data).toEqual(envelope);
   });
 
+  it("sets isError true when doctor reports data.ready false even with exit code 0", async () => {
+    const envelope = {
+      schemaVersion: 1,
+      data: { ready: false, inProject: false, checks: [] },
+      errors: [],
+    };
+    const { tools } = recordingTools(JSON.stringify(envelope), { exitCode: 0 });
+    const result = await tools
+      .find((t) => t.name === "doctor")
+      ?.handler({ projectPath: fixture.projectDir });
+    expect(result?.isError).toBe(true);
+    expect((result?.data as typeof envelope | undefined)?.data.ready).toBe(false);
+    expect(result?.data).toEqual(envelope);
+  });
+
   it("documents target and transitive sidecarOf scope on resource_restart", () => {
     const tools = createFliskTools(async () => ({ exitCode: 0, stdout: "", stderr: "" }));
     const desc = tools.find((t) => t.name === "resource_restart")?.description ?? "";
